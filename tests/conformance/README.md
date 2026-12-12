@@ -6,10 +6,10 @@ the reference's own answer, rather than by re-deriving it from the spec doc.
 
 - `fixtures/` — a copy of `eslint-plugin-import-access`'s own test fixture
   project (`src/__tests__/fixtures/project/` and `src/__tests__/fixtures/packages/`),
-  pinned at v3.1.0.
+  pinned at v3.1.2.
 - `expected/` — one JSON file per exercised option set, containing every
-  diagnostic the reference plugin produces when linting **every** `*.ts` file
-  under `fixtures/project/src/` with that option set, plus `manifest.json`
+  diagnostic the reference plugin produces when linting **every** `*.ts` and
+  `*.tsx` file under `fixtures/project/src/` with that option set, plus `manifest.json`
   mapping each snapshot file to its exact options object.
 - `oracle/generate-snapshots.mjs` — the Node script that produces `expected/`
   by running the reference plugin (built, `dist/`) directly against a
@@ -56,7 +56,7 @@ Defaults to `/home/uhyo/repos/eslint-plugin-import-access` if no path is given.
 The script:
 
 1. Verifies the checkout's `package.json` name/version is
-   `eslint-plugin-import-access@3.1.0` (hard-fails otherwise — bump the
+   `eslint-plugin-import-access@3.1.2` (hard-fails otherwise — bump the
    pinned version in the script deliberately if the reference plugin is
    intentionally upgraded, then re-verify every snapshot).
 2. Runs `npm run build` in the reference repo to produce a fresh `dist/`
@@ -84,18 +84,18 @@ themselves), enumerated by grepping every `lintFile(` call site:
 
 | snapshot | options | diagnostics |
 |---|---|---|
-| `default` | `{}` | 30 |
-| `index-loophole-false` | `{ indexLoophole: false }` | 33 |
-| `index-loophole-false-filename-loophole-true` | `{ indexLoophole: false, filenameLoophole: true }` | 30 |
-| `default-importability-package` | `{ defaultImportability: "package" }` | 34 |
-| `default-importability-package-exclude-source-patterns` | `{ defaultImportability: "package", excludeSourcePatterns: ["src/exclude-patterns/types/**"] }` | 33 |
-| `default-importability-private` | `{ defaultImportability: "private" }` | 35 |
-| `default-importability-private-self-reference-internal` | `{ defaultImportability: "private", treatSelfReferenceAs: "internal" }` | 36 |
-| `default-importability-private-self-reference-external` | `{ defaultImportability: "private", treatSelfReferenceAs: "external" }` | 35 |
-| `package-directory-no-internal` | `{ packageDirectory: ["**", "!**/_internal"] }` | 28 |
-| `package-directory-all-star` | `{ packageDirectory: ["**"] }` | 30 |
-| `package-directory-no-internal-filename-loophole` | `{ packageDirectory: ["**", "!**/_internal"], filenameLoophole: true }` | 25 |
-| `package-directory-packages-glob` | `{ packageDirectory: ["src/package-directory/packages/*"] }` | 3 (†) |
+| `default` | `{}` | 47 |
+| `index-loophole-false` | `{ indexLoophole: false }` | 50 |
+| `index-loophole-false-filename-loophole-true` | `{ indexLoophole: false, filenameLoophole: true }` | 47 |
+| `default-importability-package` | `{ defaultImportability: "package" }` | 54 |
+| `default-importability-package-exclude-source-patterns` | `{ defaultImportability: "package", excludeSourcePatterns: ["src/exclude-patterns/types/**"] }` | 53 |
+| `default-importability-private` | `{ defaultImportability: "private" }` | 55 |
+| `default-importability-private-self-reference-internal` | `{ defaultImportability: "private", treatSelfReferenceAs: "internal" }` | 56 |
+| `default-importability-private-self-reference-external` | `{ defaultImportability: "private", treatSelfReferenceAs: "external" }` | 55 |
+| `package-directory-no-internal` | `{ packageDirectory: ["**", "!**/_internal"] }` | 45 |
+| `package-directory-all-star` | `{ packageDirectory: ["**"] }` | 47 |
+| `package-directory-no-internal-filename-loophole` | `{ packageDirectory: ["**", "!**/_internal"], filenameLoophole: true }` | 42 |
+| `package-directory-packages-glob` | `{ packageDirectory: ["src/package-directory/packages/*"] }` | 8 (†) |
 
 (†) `package-directory-packages-glob` is the one snapshot that is **not** the
 oracle's verbatim output — see "Documented divergences" below.
@@ -113,11 +113,11 @@ naming convention like `["**/*.package"]` possible (see
 
 Consequence for `package-directory-packages-glob` (the only captured option set
 whose patterns leave some fixture files unmatched — the `**`-based sets always
-match an ancestor): the oracle produces 29 diagnostics, ImportLint 3. The
-26 dropped diagnostics are exactly the `package`/`package:reexport` violations
+match an ancestor): the oracle produces 46 diagnostics, ImportLint 8. The
+38 dropped diagnostics are exactly the `package`/`package:reexport` violations
 where importer and exporter both live outside
 `src/package-directory/packages/*` — same root package now, so allowed. The
-3 kept are the two `private` diagnostics (never affected by package
+8 kept are the seven `private` diagnostics (never affected by package
 boundaries) and `packages/packageB/crossUser.ts` reaching into `packageA`
 (both inside matched boundaries). The checked-in
 `expected/package-directory-packages-glob.json` records ImportLint's intended
@@ -208,6 +208,15 @@ Cross-checked against the reference repo's own hardcoded `toMatchInlineSnapshot`
   `default-importability-package.json`, even though every fixture file there
   imports a nominally package-private-by-default export — matches all of
   `library.ts`'s `toMatchInlineSnapshot(\`Array []\`)` assertions.
+- `enum-namespace.ts` (v3.1.1): `src/enum-namespace/barUser.ts` has the 7
+  diagnostics (lines 2–8, col 3, 4 `package` + 2 `private` + `barDotted`
+  `package`) under `default.json`, and `fooUser.ts` none — matches its inline
+  snapshot and `toEqual([])`.
+- `namespace-import.ts` (v3.1.2): `useFoo.ts` (3:32 `packageVar`, 3:48
+  `privateVar`, 5:25 `PackageType`), `useSub2.ts` (3:34
+  `reexportedPackageVar`), `useFooIndirect.ts` (5 diagnostics, lines 3 and 5),
+  `useComponents.tsx` (3:54 `PackageComponent`), and none for
+  `sub/useFooInside.ts` under `default.json` — matches every expectation.
 
 ## Regenerating after a reference plugin change
 

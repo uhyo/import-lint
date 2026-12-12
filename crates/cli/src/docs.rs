@@ -103,6 +103,12 @@ One-hop re-export semantics
   if the original export was tagged @public. The re-export statement itself
   is also checked against the file it re-exports from.
 
+Namespace imports
+  `import * as ns from "./m"` is checked member by member: each `ns.x`,
+  `ns["x"]`, type `ns.X`, JSX `<ns.X />` or `const { x } = ns` is checked
+  as if "x" had been imported by name. Passing `ns` on as a whole is not
+  followed.
+
 Internal vs. external
   Only imports resolving to files inside the project are checked; npm
   dependencies and Node builtins are never flagged.
