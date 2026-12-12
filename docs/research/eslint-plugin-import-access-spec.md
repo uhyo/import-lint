@@ -3,6 +3,10 @@
 > Research appendix for [PLAN-v1.md](../PLAN-v1.md). Produced by analyzing the implementation and
 > test suite at `~/repos/eslint-plugin-import-access` (not just the docs). This is the
 > reference behavior that ImportLint must replicate.
+>
+> **Updated for v3.1.2** (conformance suite re-pinned 2026-12): v3.1.1 added
+> `EnumDeclaration`/`ModuleDeclaration` to the §3.1 walk-up (PR #314), and v3.1.2
+> added the `ImportNamespaceSpecifier` visitor (§3.2, PRs #329/#331).
 
 ## 1. Rules provided
 
@@ -44,7 +48,7 @@ There is no `access` shorthand config, no per-file overrides, and no way to vary
 
 `findExportedDeclaration(rawDecl)` (`src/utils/findExportableDeclaration.ts`) walks **up** the TS AST from the raw declaration node of the resolved symbol until it hits the source file, looking for the nearest ancestor that is one of:
 
-- `FunctionDeclaration`, `ClassDeclaration`, `VariableStatement`, `TypeAliasDeclaration`, `InterfaceDeclaration` — **must** carry an `ExportKeyword` modifier, else `undefined` (not a qualifying export) is returned and the whole check is skipped (no error, silently ignored).
+- `FunctionDeclaration`, `ClassDeclaration`, `VariableStatement`, `TypeAliasDeclaration`, `InterfaceDeclaration`, and (v3.1.1+) `EnumDeclaration` (`enum`, `const enum`) and `ModuleDeclaration` (`namespace N`, `declare namespace N`, `namespace A.B` → the outer `A`) — **must** carry an `ExportKeyword` modifier, else `undefined` (not a qualifying export) is returned and the whole check is skipped (no error, silently ignored).
 - `ExportDeclaration` (`export { x }`, `export { x } from "./y"`) or `ExportAssignment` (`export default <expr>;`, `export = x;`) — returned unconditionally.
 
 JSDoc tags are gathered from **two sources and concatenated**:
@@ -64,7 +68,7 @@ If there is **no JSDoc at all** on the declaration, a separate branch switches d
 
 ### 3.2 Export forms supported
 
-The rule's visitor only listens on three node types: `ImportSpecifier`, `ImportDefaultSpecifier`, `ExportSpecifier` (with a module specifier — i.e. `export { x } from "y"`, not bare `export { x }`).
+The rule's visitor listens on `ImportSpecifier`, `ImportDefaultSpecifier`, `ExportSpecifier` (with a module specifier — i.e. `export { x } from "y"`, not bare `export { x }`), and (v3.1.2+) `ImportNamespaceSpecifier` (member accesses only, see the table).
 
 | Form | Checked? | Notes |
 |---|---|---|
@@ -76,7 +80,7 @@ The rule's visitor only listens on three node types: `ImportSpecifier`, `ImportD
 | `export { x as y } from "./m"` | Yes | reported name is original export name |
 | Local `export { x };` (no `from`) | Not directly | skipped by the `ExportSpecifier` handler; but if `x` was itself imported, that import's own specifier is separately checked. A local export whose binding was declared in the *same file* is never checked — intentional. |
 | `export * from "./m"` | NOT checked | No `ExportAllDeclaration` visitor. Barrel re-exports via `export *` bypass the rule at the re-export statement itself. |
-| `import * as ns from "./m"` | NOT checked | No `ImportNamespaceSpecifier` visitor. `ns.privateExport` accesses are never flagged. |
+| `import * as ns from "./m"` | Members checked (v3.1.2+) | `ImportNamespaceSpecifier` visitor (added in v3.1.2, PRs #329/#331): every reference to `ns` that accesses a member — `ns.x`, `ns["x"]`, `` ns[`x`] ``, `ns!.x`, `(ns as T).x`, `(ns satisfies T).x`, `ns?.x`, type `ns.X` / `typeof ns.x`, JSX `<ns.X>` (opening and closing tag each), `const { x } = ns`, `({ x } = ns)` — is checked like an import of `x` (`checker.tryGetMemberInModuleExports`, so a re-export's own JSDoc and `export *` chains apply as for named imports). Reported at the member name, once per access. Not followed: `export { ns }`, `fn(ns)`, `...rest`, nested namespaces, `export =` modules. Before v3.1.2: NOT checked. |
 | Dynamic `import("./m")` | NOT checked | |
 | `import x = require("./m")` (TS `import=`) | NOT checked | |
 | CommonJS `require()` | NOT checked | |

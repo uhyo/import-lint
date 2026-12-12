@@ -21,7 +21,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const EXPECTED_PLUGIN_VERSION = "3.1.0";
+const EXPECTED_PLUGIN_VERSION = "3.1.2";
 
 const referenceRepoPath = path.resolve(
   process.argv[2] ??
@@ -118,7 +118,7 @@ function lintFile(absPath, jsdocOptions) {
   return linter.verify(
     code,
     {
-      files: ["**/*.ts"],
+      files: ["**/*.ts", "**/*.tsx"],
       languageOptions: {
         parser,
         parserOptions: {

@@ -90,6 +90,96 @@
     "identifier": "subsubVar"
   },
   {
+    "file": "src/enum-namespace/barUser.ts",
+    "line": 2,
+    "column": 3,
+    "endLine": 2,
+    "endColumn": 10,
+    "messageId": "package",
+    "message": "Cannot import a package-private export 'barEnum'",
+    "identifier": "barEnum"
+  },
+  {
+    "file": "src/enum-namespace/barUser.ts",
+    "line": 3,
+    "column": 3,
+    "endLine": 3,
+    "endColumn": 15,
+    "messageId": "package",
+    "message": "Cannot import a package-private export 'barNamespace'",
+    "identifier": "barNamespace"
+  },
+  {
+    "file": "src/enum-namespace/barUser.ts",
+    "line": 4,
+    "column": 3,
+    "endLine": 4,
+    "endColumn": 17,
+    "messageId": "private",
+    "message": "Cannot import a private export 'barPrivateEnum'",
+    "identifier": "barPrivateEnum"
+  },
+  {
+    "file": "src/enum-namespace/barUser.ts",
+    "line": 5,
+    "column": 3,
+    "endLine": 5,
+    "endColumn": 22,
+    "messageId": "private",
+    "message": "Cannot import a private export 'barPrivateNamespace'",
+    "identifier": "barPrivateNamespace"
+  },
+  {
+    "file": "src/enum-namespace/barUser.ts",
+    "line": 6,
+    "column": 3,
+    "endLine": 6,
+    "endColumn": 15,
+    "messageId": "package",
+    "message": "Cannot import a package-private export 'barConstEnum'",
+    "identifier": "barConstEnum"
+  },
+  {
+    "file": "src/enum-namespace/barUser.ts",
+    "line": 7,
+    "column": 3,
+    "endLine": 7,
+    "endColumn": 23,
+    "messageId": "package",
+    "message": "Cannot import a package-private export 'barDeclaredNamespace'",
+    "identifier": "barDeclaredNamespace"
+  },
+  {
+    "file": "src/enum-namespace/barUser.ts",
+    "line": 8,
+    "column": 3,
+    "endLine": 8,
+    "endColumn": 12,
+    "messageId": "package",
+    "message": "Cannot import a package-private export 'barDotted'",
+    "identifier": "barDotted"
+  },
+  {
+    "file": "src/enum-namespace/unannotatedUser.ts",
+    "line": 1,
+    "column": 10,
+    "endLine": 1,
+    "endColumn": 28,
+    "messageId": "private",
+    "message": "Cannot import a private export 'barUnannotatedEnum'",
+    "identifier": "barUnannotatedEnum"
+  },
+  {
+    "file": "src/enum-namespace/unannotatedUser.ts",
+    "line": 1,
+    "column": 30,
+    "endLine": 1,
+    "endColumn": 53,
+    "messageId": "private",
+    "message": "Cannot import a private export 'barUnannotatedNamespace'",
+    "identifier": "barUnannotatedNamespace"
+  },
+  {
     "file": "src/exclude-patterns/generated-type-user.ts",
     "line": 1,
     "column": 10,
@@ -138,6 +228,116 @@
     "messageId": "package",
     "message": "Cannot import a package-private export 'default'",
     "identifier": "default"
+  },
+  {
+    "file": "src/namespace-import/useComponents.tsx",
+    "line": 3,
+    "column": 54,
+    "endLine": 3,
+    "endColumn": 70,
+    "messageId": "package",
+    "message": "Cannot import a package-private export 'PackageComponent'",
+    "identifier": "PackageComponent"
+  },
+  {
+    "file": "src/namespace-import/useFoo.ts",
+    "line": 3,
+    "column": 32,
+    "endLine": 3,
+    "endColumn": 42,
+    "messageId": "package",
+    "message": "Cannot import a package-private export 'packageVar'",
+    "identifier": "packageVar"
+  },
+  {
+    "file": "src/namespace-import/useFoo.ts",
+    "line": 3,
+    "column": 48,
+    "endLine": 3,
+    "endColumn": 58,
+    "messageId": "private",
+    "message": "Cannot import a private export 'privateVar'",
+    "identifier": "privateVar"
+  },
+  {
+    "file": "src/namespace-import/useFoo.ts",
+    "line": 5,
+    "column": 25,
+    "endLine": 5,
+    "endColumn": 36,
+    "messageId": "package",
+    "message": "Cannot import a package-private export 'PackageType'",
+    "identifier": "PackageType"
+  },
+  {
+    "file": "src/namespace-import/useFooIndirect.ts",
+    "line": 3,
+    "column": 17,
+    "endLine": 3,
+    "endColumn": 29,
+    "messageId": "package",
+    "message": "Cannot import a package-private export 'packageVar'",
+    "identifier": "packageVar"
+  },
+  {
+    "file": "src/namespace-import/useFooIndirect.ts",
+    "line": 3,
+    "column": 37,
+    "endLine": 3,
+    "endColumn": 47,
+    "messageId": "private",
+    "message": "Cannot import a private export 'privateVar'",
+    "identifier": "privateVar"
+  },
+  {
+    "file": "src/namespace-import/useFooIndirect.ts",
+    "line": 3,
+    "column": 69,
+    "endLine": 3,
+    "endColumn": 79,
+    "messageId": "package",
+    "message": "Cannot import a package-private export 'packageVar'",
+    "identifier": "packageVar"
+  },
+  {
+    "file": "src/namespace-import/useFooIndirect.ts",
+    "line": 5,
+    "column": 20,
+    "endLine": 5,
+    "endColumn": 30,
+    "messageId": "package",
+    "message": "Cannot import a package-private export 'packageVar'",
+    "identifier": "packageVar"
+  },
+  {
+    "file": "src/namespace-import/useFooIndirect.ts",
+    "line": 5,
+    "column": 32,
+    "endLine": 5,
+    "endColumn": 42,
+    "messageId": "private",
+    "message": "Cannot import a private export 'privateVar'",
+    "identifier": "privateVar"
+  },
+  {
+    "file": "src/namespace-import/useSub2.ts",
+    "line": 3,
+    "column": 18,
+    "endLine": 3,
+    "endColumn": 27,
+    "messageId": "private",
+    "message": "Cannot import a private export 'publicVar'",
+    "identifier": "publicVar"
+  },
+  {
+    "file": "src/namespace-import/useSub2.ts",
+    "line": 3,
+    "column": 34,
+    "endLine": 3,
+    "endColumn": 54,
+    "messageId": "package",
+    "message": "Cannot import a package-private export 'reexportedPackageVar'",
+    "identifier": "reexportedPackageVar"
   },
   {
     "file": "src/package-directory/crossPackageUser.ts",

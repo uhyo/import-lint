@@ -17,7 +17,8 @@ pub struct FileModuleInfo {
     /// Absolute (or caller-supplied) path to the file this was extracted from.
     pub path: PathBuf,
     /// Import specifiers, default imports, and `export {x} from "y"` specifiers
-    /// found in this file — the entries the rule engine will check.
+    /// found in this file, plus each member accessed through an `import * as ns`
+    /// binding — the entries the rule engine will check.
     pub checked_entries: Vec<CheckedEntry>,
     /// What this file offers to importers: exported name -> access info. This is
     /// the "one hop" lookup target for anything that imports from this file.
@@ -70,10 +71,12 @@ pub enum EntryKind {
     ImportDefault,
     /// `export { x } from "m"`
     ReExport,
+    /// `ns.x` (and the other forms of member access) on `import * as ns from "m"`
+    NamespaceMember,
 }
 
-/// One checkable site: an import specifier, a default import, or a re-export
-/// specifier with a module source.
+/// One checkable site: an import specifier, a default import, a re-export
+/// specifier with a module source, or a member accessed through a namespace import.
 #[derive(Debug, Clone, Serialize)]
 pub struct CheckedEntry {
     pub kind: EntryKind,
@@ -82,7 +85,9 @@ pub struct CheckedEntry {
     /// default imports this is always `"default"`.
     pub imported_name: CompactStr,
     pub specifier: CompactStr,
-    /// Span of the whole specifier node, including any `as alias` suffix (D12).
+    /// Span of the whole specifier node, including any `as alias` suffix (D12). For
+    /// a namespace member, the span of the accessed member name (`x` in `ns.x`,
+    /// `"x"` in `ns["x"]`, the key in `const { x } = ns`).
     pub span: Span,
 }
 

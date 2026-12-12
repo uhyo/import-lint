@@ -1,22 +1,22 @@
 {
   "referenceRepo": {
     "name": "eslint-plugin-import-access",
-    "version": "3.1.0"
+    "version": "3.1.2"
   },
-  "generatedAt": "2026-07-10T12:18:33.328Z",
+  "generatedAt": "2026-12-12T01:08:19.952Z",
   "fixtureRoot": "tests/conformance/fixtures/project",
   "optionSets": {
     "default": {
       "file": "default.json",
       "options": {},
-      "diagnosticCount": 30
+      "diagnosticCount": 47
     },
     "index-loophole-false": {
       "file": "index-loophole-false.json",
       "options": {
         "indexLoophole": false
       },
-      "diagnosticCount": 33
+      "diagnosticCount": 50
     },
     "index-loophole-false-filename-loophole-true": {
       "file": "index-loophole-false-filename-loophole-true.json",
@@ -24,14 +24,14 @@
         "indexLoophole": false,
         "filenameLoophole": true
       },
-      "diagnosticCount": 30
+      "diagnosticCount": 47
     },
     "default-importability-package": {
       "file": "default-importability-package.json",
       "options": {
         "defaultImportability": "package"
       },
-      "diagnosticCount": 34
+      "diagnosticCount": 54
     },
     "default-importability-package-exclude-source-patterns": {
       "file": "default-importability-package-exclude-source-patterns.json",
@@ -41,14 +41,14 @@
           "src/exclude-patterns/types/**"
         ]
       },
-      "diagnosticCount": 33
+      "diagnosticCount": 53
     },
     "default-importability-private": {
       "file": "default-importability-private.json",
       "options": {
         "defaultImportability": "private"
       },
-      "diagnosticCount": 35
+      "diagnosticCount": 55
     },
     "default-importability-private-self-reference-internal": {
       "file": "default-importability-private-self-reference-internal.json",
@@ -56,7 +56,7 @@
         "defaultImportability": "private",
         "treatSelfReferenceAs": "internal"
       },
-      "diagnosticCount": 36
+      "diagnosticCount": 56
     },
     "default-importability-private-self-reference-external": {
       "file": "default-importability-private-self-reference-external.json",
@@ -64,7 +64,7 @@
         "defaultImportability": "private",
         "treatSelfReferenceAs": "external"
       },
-      "diagnosticCount": 35
+      "diagnosticCount": 55
     },
     "package-directory-no-internal": {
       "file": "package-directory-no-internal.json",
@@ -74,7 +74,7 @@
           "!**/_internal"
         ]
       },
-      "diagnosticCount": 28
+      "diagnosticCount": 45
     },
     "package-directory-all-star": {
       "file": "package-directory-all-star.json",
@@ -83,7 +83,7 @@
           "**"
         ]
       },
-      "diagnosticCount": 30
+      "diagnosticCount": 47
     },
     "package-directory-no-internal-filename-loophole": {
       "file": "package-directory-no-internal-filename-loophole.json",
@@ -94,7 +94,7 @@
         ],
         "filenameLoophole": true
       },
-      "diagnosticCount": 25
+      "diagnosticCount": 42
     },
     "package-directory-packages-glob": {
       "file": "package-directory-packages-glob.json",
@@ -103,7 +103,7 @@
           "src/package-directory/packages/*"
         ]
       },
-      "diagnosticCount": 29
+      "diagnosticCount": 46
     }
   }
 }

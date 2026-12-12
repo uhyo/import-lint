@@ -1,5 +1,55 @@
 [
   {
+    "file": "src/enum-namespace/barUser.ts",
+    "line": 4,
+    "column": 3,
+    "endLine": 4,
+    "endColumn": 17,
+    "messageId": "private",
+    "message": "Cannot import a private export 'barPrivateEnum'",
+    "identifier": "barPrivateEnum"
+  },
+  {
+    "file": "src/enum-namespace/barUser.ts",
+    "line": 5,
+    "column": 3,
+    "endLine": 5,
+    "endColumn": 22,
+    "messageId": "private",
+    "message": "Cannot import a private export 'barPrivateNamespace'",
+    "identifier": "barPrivateNamespace"
+  },
+  {
+    "file": "src/namespace-import/useFoo.ts",
+    "line": 3,
+    "column": 48,
+    "endLine": 3,
+    "endColumn": 58,
+    "messageId": "private",
+    "message": "Cannot import a private export 'privateVar'",
+    "identifier": "privateVar"
+  },
+  {
+    "file": "src/namespace-import/useFooIndirect.ts",
+    "line": 3,
+    "column": 37,
+    "endLine": 3,
+    "endColumn": 47,
+    "messageId": "private",
+    "message": "Cannot import a private export 'privateVar'",
+    "identifier": "privateVar"
+  },
+  {
+    "file": "src/namespace-import/useFooIndirect.ts",
+    "line": 5,
+    "column": 32,
+    "endLine": 5,
+    "endColumn": 42,
+    "messageId": "private",
+    "message": "Cannot import a private export 'privateVar'",
+    "identifier": "privateVar"
+  },
+  {
     "file": "src/package-directory/packages/packageB/crossUser.ts",
     "line": 2,
     "column": 10,

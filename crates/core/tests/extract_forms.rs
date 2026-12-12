@@ -123,18 +123,39 @@ fn export_interface_and_type_alias() {
 }
 
 #[test]
-fn export_enum_and_namespace_are_not_qualifying_exports() {
-    // The reference's `findExportedDeclaration` walk-up only recognizes
-    // Function/Class/VariableStatement/TypeAlias/Interface/ExportDeclaration/
-    // ExportAssignment (src/utils/findExportableDeclaration.ts) — `export enum`/
-    // `export namespace` are never checked there, so we deliberately create no
-    // export_table entry (a lookup miss is later treated as "always allowed").
+fn export_enum_and_namespace_are_qualifying_exports() {
+    // Reference v3.1.1+ (`findExportableDeclaration` recognizes EnumDeclaration and
+    // ModuleDeclaration): `export enum`, `export const enum`, `export namespace` and
+    // `export declare namespace` carry their JSDoc access like any other export. Their
+    // own members are not exports of the file.
     let info = extract_ts(
-        "/** @private */\nexport enum E { A }\n/** @private */\nexport namespace N { export const x = 1; }",
+        "/** @private */\nexport enum E { A }\n/** @package */\nexport const enum C { A }\n\
+         /** @private */\nexport namespace N { export const x = 1; }\n\
+         /** @package */\nexport declare namespace D { const y: number; }\n\
+         export module M { export const z = 1; }",
     );
-    assert!(!info.export_table.contains_key("E"));
-    assert!(!info.export_table.contains_key("N"));
+    assert_eq!(access_of(&info, "E"), Some(Access::Private));
+    assert_eq!(access_of(&info, "C"), Some(Access::Package));
+    assert_eq!(access_of(&info, "N"), Some(Access::Private));
+    assert_eq!(access_of(&info, "D"), Some(Access::Package));
+    assert_eq!(access_of(&info, "M"), None);
+    assert!(!info.export_table.contains_key("A"));
     assert!(!info.export_table.contains_key("x"));
+    assert!(!info.export_table.contains_key("y"));
+}
+
+#[test]
+fn export_dotted_namespace_exports_its_first_segment() {
+    let info = extract_ts("/** @package */\nexport namespace Outer.Inner { export const x = 1; }");
+    assert_eq!(access_of(&info, "Outer"), Some(Access::Package));
+    assert!(!info.export_table.contains_key("Inner"));
+}
+
+#[test]
+fn declare_global_is_not_a_qualifying_export() {
+    let info = extract_ts("/** @private */\nexport {};\ndeclare global { var g: number; }");
+    assert!(!info.export_table.contains_key("g"));
+    assert!(!info.export_table.contains_key("global"));
 }
 
 #[test]
@@ -279,10 +300,123 @@ fn import_default_as_named_specifier() {
 }
 
 #[test]
-fn import_namespace_is_not_checked() {
+fn import_namespace_alone_is_not_checked() {
+    // The namespace binding itself is not a checked entry; only members accessed
+    // through it are.
     let info = extract_ts("import * as ns from \"./m\";");
     assert!(info.checked_entries.is_empty());
     assert!(info.specifiers.iter().any(|s| s.as_str() == "./m"));
+}
+
+/// `(imported_name, source text at span)` of every namespace-member entry.
+fn namespace_members(info: &FileModuleInfo, source: &str) -> Vec<(String, String)> {
+    info.checked_entries
+        .iter()
+        .map(|e| {
+            assert_eq!(e.kind, EntryKind::NamespaceMember);
+            assert_eq!(e.specifier.as_str(), "./m");
+            (
+                e.imported_name.to_string(),
+                source[e.span.start as usize..e.span.end as usize].to_string(),
+            )
+        })
+        .collect()
+}
+
+fn extract_tsx(source: &str) -> FileModuleInfo {
+    extract_with(source, SourceType::tsx())
+}
+
+#[test]
+fn import_namespace_member_access_forms() {
+    let source = "import * as ns from \"./m\";\n\
+        ns.a;\n\
+        ns[\"b\"];\n\
+        ns[`c`];\n\
+        ns!.d;\n\
+        (ns as typeof ns).e;\n\
+        (ns satisfies object).f;\n\
+        ((ns)).g;\n\
+        ns?.h;\n\
+        let t: ns.T;\n\
+        let u: typeof ns.u;\n";
+    let info = extract_ts(source);
+    let mut members = namespace_members(&info, source);
+    members.sort();
+    assert_eq!(
+        members,
+        [
+            ("T", "T"),
+            ("a", "a"),
+            ("b", "\"b\""),
+            ("c", "`c`"),
+            ("d", "d"),
+            ("e", "e"),
+            ("f", "f"),
+            ("g", "g"),
+            ("h", "h"),
+            ("u", "u"),
+        ]
+        .map(|(a, b)| (a.to_string(), b.to_string()))
+    );
+}
+
+#[test]
+fn import_namespace_destructuring() {
+    let source = "import * as ns from \"./m\";\n\
+        const { a, b: renamed, \"c\": c, [\"d\"]: d, ...rest } = ns;\n\
+        let e, f;\n\
+        ({ e, f: f = 1 } = ns);\n";
+    let info = extract_ts(source);
+    let members = namespace_members(&info, source);
+    assert_eq!(
+        members,
+        [
+            ("a", "a"),
+            ("b", "b"),
+            ("c", "\"c\""),
+            ("d", "\"d\""),
+            ("e", "e"),
+            ("f", "f"),
+        ]
+        .map(|(a, b)| (a.to_string(), b.to_string()))
+    );
+}
+
+#[test]
+fn import_namespace_jsx_member_counts_each_tag() {
+    let source = "import * as UI from \"./m\";\n\
+        const a = <UI.Self />;\n\
+        const b = <UI.Pair></UI.Pair>;\n\
+        const c = <UI.Deep.Inner />;\n";
+    let info = extract_tsx(source);
+    let members: Vec<_> = info
+        .checked_entries
+        .iter()
+        .map(|e| e.imported_name.to_string())
+        .collect();
+    // The closing tag is a reference of its own in the reference plugin too.
+    assert_eq!(members, ["Self", "Pair", "Pair", "Deep"]);
+}
+
+#[test]
+fn import_namespace_passed_on_or_shadowed_is_not_followed() {
+    // As in the reference: passing the namespace on, a dynamic key, and a local
+    // binding that shadows it are not followed.
+    let source = "import * as ns from \"./m\";\n\
+        export { ns };\n\
+        console.log(ns);\n\
+        const alias = ns;\n\
+        const key = \"a\";\n\
+        ns[key];\n\
+        ns[`${key}`];\n\
+        function f(ns: { a: number }) { return ns.a; }\n";
+    let info = extract_ts(source);
+    assert!(
+        info.checked_entries.is_empty(),
+        "{:?}",
+        info.checked_entries
+    );
 }
 
 #[test]

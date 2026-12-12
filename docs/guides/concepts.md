@@ -409,6 +409,33 @@ src/other/reexport.ts
 ✖ 1 problem (1 error, 0 warnings)
 ```
 
+## Namespace imports
+
+A namespace import (`import * as ns from "./m"`) names no export by itself,
+so ImportLint checks each member you access through it instead, exactly as
+if you had imported that name: `ns.x`, `ns["x"]`, `ns!.x`,
+`(ns as T).x`, the type `ns.X`, JSX `<ns.X />`, and destructuring
+(`const { x } = ns`). Every access is reported on its own.
+
+`src/receipt.ts`, outside `src/cart/`:
+
+```ts
+import * as cart from "./cart/total";
+
+export const total = cart.internalRound(cart.computeTotal([1, 2]));
+```
+
+```
+src/receipt.ts
+  3:27  error  Cannot import a private export 'internalRound'  package-access
+
+✖ 1 problem (1 error, 0 warnings)
+```
+
+`cart.computeTotal` is `@public`, so only `internalRound` is reported. Passing
+the namespace on as a whole (`export { cart }`, `fn(cart)`, a `...rest` in a
+destructuring) is not followed, matching `eslint-plugin-import-access`.
+
 ## External vs. internal
 
 ImportLint only ever checks **internal** imports — specifiers that resolve
